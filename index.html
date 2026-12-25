@@ -15,6 +15,11 @@ button{margin-top:16px;background:#f5c451;color:#14100a;border:0;font-weight:700
 button.sec{background:#2a3142;color:#f2f4f8}
 button:disabled{opacity:.5}
 table{width:100%;border-collapse:collapse}td{padding:8px 0;border-bottom:1px solid #2a3142}
+.lien{background:none;color:#f5c451;font-weight:600}
+.tete{text-align:center}.avatar{width:72px;height:72px;border-radius:50%;background:#2a3142;color:#f5c451;font:700 32px/72px system-ui;margin:0 auto}
+.global{font-size:32px;font-weight:700;color:#f5c451}
+progress{width:100%;height:10px;accent-color:#f5c451}small{color:#a7afbf}
+summary{font-weight:700;min-height:44px;line-height:44px;cursor:pointer}
 #msg{min-height:24px;color:#ffd97a}
 [hidden]{display:none}
 </style>
@@ -25,26 +30,37 @@ table{width:100%;border-collapse:collapse}td{padding:8px 0;border-bottom:1px sol
   <p id="msg" role="status"></p>
 
   <section id="auth" hidden>
+    <h2 id="titreAuth"></h2>
     <form id="fAuth">
+      <div id="champPseudo"><label for="pseudoNew">Pseudo</label><input id="pseudoNew" minlength="3" maxlength="24" autocomplete="nickname"></div>
       <label for="email">Adresse e-mail</label><input id="email" type="email" autocomplete="email" required>
-      <label for="mdp">Mot de passe (8 caractères minimum)</label><input id="mdp" type="password" minlength="8" autocomplete="current-password" required>
-      <label for="pseudoNew">Pseudo (pour créer un compte)</label><input id="pseudoNew" minlength="3" maxlength="24" autocomplete="username">
-      <button value="connexion">Se connecter</button>
-      <button value="inscription" class="sec">Créer mon compte</button>
+      <label for="mdp">Mot de passe (8 caractères minimum)</label><input id="mdp" type="password" minlength="8" required>
+      <button id="valider"></button>
     </form>
+    <button id="bascule" class="lien" type="button"></button>
   </section>
 
   <div id="app" hidden>
-    <section><h2>Mes rangs</h2><table id="rangs"></table></section>
+    <section class="tete">
+      <div class="avatar" id="avatar" aria-hidden="true"></div>
+      <h2 id="nom"></h2>
+      <small id="lieu"></small>
+      <p><small>Rang global</small><br><span class="global" id="global"></span></p>
+      <progress id="barre" max="1"></progress>
+      <small id="suite"></small>
+    </section>
+    <section><h2>Mes disciplines</h2><table id="rangs"></table></section>
     <section>
-      <h2>Mon profil</h2>
-      <form id="fProfil">
-        <label for="pseudo">Pseudo</label><input id="pseudo" minlength="3" maxlength="24" required>
-        <label for="pays">Pays</label><select id="pays"></select>
-        <label for="region">Région</label><input id="region" maxlength="60">
-        <button>Enregistrer</button>
-      </form>
-      <p id="depuis"></p>
+      <details>
+        <summary>Modifier mon profil</summary>
+        <form id="fProfil">
+          <label for="pseudo">Pseudo</label><input id="pseudo" minlength="3" maxlength="24" required>
+          <label for="pays">Pays</label><select id="pays"></select>
+          <label for="region">Région</label><input id="region" maxlength="60">
+          <button>Enregistrer</button>
+        </form>
+      </details>
+      <p><small id="depuis"></small></p>
       <button id="sortir" class="sec">Se déconnecter</button>
     </section>
   </div>
@@ -66,8 +82,44 @@ const nomDivision = (i) => RANGS[Math.floor(i / 3)] + " " + ["III","II","I"][i %
 const SPORTS = { natation: "Natation", velo: "Vélo", course: "Course" };
 let uid = null;
 
+// Déjà connecté un jour sur cet appareil ? (mémoire du navigateur, parfois indisponible)
+const dejaVenu = () => { try { return localStorage.getItem("areos_deja") === "1"; } catch { return false; } };
+const retenir = () => { try { localStorage.setItem("areos_deja", "1"); } catch {} };
+let mode = dejaVenu() ? "connexion" : "inscription";
+function montrerMode() {
+  const ins = mode === "inscription";
+  $("titreAuth").textContent = ins ? "Créer mon compte" : "Bon retour !";
+  $("champPseudo").hidden = !ins;
+  $("pseudoNew").required = ins;
+  $("mdp").autocomplete = ins ? "new-password" : "current-password";
+  $("valider").textContent = ins ? "M'inscrire" : "Se connecter";
+  $("bascule").textContent = ins ? "J'ai déjà un compte" : "Pas encore de compte ? S'inscrire";
+}
+$("bascule").addEventListener("click", () => { mode = mode === "connexion" ? "inscription" : "connexion"; dire(""); montrerMode(); });
+montrerMode();
+
+// seuils en points, pour l'affichage uniquement (mêmes valeurs que le moteur)
+const SEUILS = [0,250,500,750,1000,1250,1500,1850,2200,2550,2900,3250,3650,4050,4450,4850,5250,5650,6150,6650,7150,7650,8650,9650];
+function entete(p) {
+  $("nom").textContent = p.pseudo;
+  $("avatar").textContent = p.pseudo.charAt(0).toUpperCase();
+  $("lieu").textContent = [p.region, p.pays && nomPays.of(p.pays)].filter(Boolean).join(", ");
+}
+function rangGlobal(lignes) {
+  const moy = lignes.reduce((t, l) => t + Number(l.points), 0) / 3 / 1e6;
+  let i = 0;
+  while (i < 23 && moy >= SEUILS[i + 1]) i++;
+  $("global").textContent = nomDivision(i);
+  const haut = SEUILS[i + 1];
+  $("barre").value = i === 23 ? 1 : (moy - SEUILS[i]) / (haut - SEUILS[i]);
+  $("suite").textContent = i === 23 ? "Rang maximal" : Math.ceil(haut - moy) + " pts avant " + nomDivision(i + 1);
+}
+
 async function afficher(session) {
   const nouveau = session?.user.id ?? null;
+  if (nouveau) { retenir(); mode = "connexion"; dire(""); }
+  montrerMode();
+  $("fAuth").reset();
   $("auth").hidden = !!nouveau;
   $("app").hidden = true;
   uid = nouveau;
@@ -77,6 +129,8 @@ async function afficher(session) {
     sb.from("rank_progress").select("sport,points,division"),
   ]);
   if (p.error || r.error) return dire("Erreur de chargement : " + (p.error || r.error).message);
+  entete(p.data);
+  rangGlobal(r.data);
   $("pseudo").value = p.data.pseudo;
   $("pays").value = p.data.pays ?? "";
   $("region").value = p.data.region ?? "";
@@ -92,7 +146,7 @@ async function afficher(session) {
 
 $("fAuth").addEventListener("submit", async (e) => {
   e.preventDefault();
-  const inscription = e.submitter?.value === "inscription";
+  const inscription = mode === "inscription";
   const email = $("email").value.trim(), password = $("mdp").value, pseudo = $("pseudoNew").value.trim();
   if (inscription && pseudo.length < 3) return dire("Choisis un pseudo d'au moins 3 caractères.");
   dire("Patiente…");
@@ -108,6 +162,7 @@ $("fProfil").addEventListener("submit", async (e) => {
   const { error } = await sb.from("profiles").update({
     pseudo: $("pseudo").value.trim(), pays: $("pays").value || null, region: $("region").value.trim() || null,
   }).eq("user_id", uid);
+  if (!error) entete({ pseudo: $("pseudo").value.trim(), pays: $("pays").value, region: $("region").value.trim() });
   dire(!error ? "Profil enregistré." : error.code === "23505" ? "Ce pseudo est déjà pris." : "Erreur : " + error.message);
 });
 
