@@ -37,7 +37,7 @@ main{padding:20px 16px 110px}
 .app-entete{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
 .app-entete .marque{font-size:25px;font-weight:800;letter-spacing:.14em;color:#f5c451}
 .app-entete small{color:#a7afbf}
-#navigation{position:fixed;z-index:20;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:8px 6px calc(8px + env(safe-area-inset-bottom));background:#151a25;border-top:1px solid #2a3142}
+#navigation{position:fixed;z-index:20;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(6,1fr);gap:2px;padding:8px 6px calc(8px + env(safe-area-inset-bottom));background:#151a25;border-top:1px solid #2a3142}
 #navigation button{margin:0;min-height:54px;padding:5px 2px;background:transparent;color:#9da7b8;border:0;border-radius:10px;font-size:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 #navigation button .ico{font-size:19px;line-height:1.2}
 #navigation button[aria-current="page"]{color:#f5c451;background:#292516}
@@ -123,6 +123,28 @@ main{padding:20px 16px 110px}
       <section><h2>Mes rangs</h2><p class="sous-titre">Un rang global et un rang dans chaque discipline.</p><div class="rangs-grille" id="rangs"></div></section>
     </div>
 
+    <div class="page" id="page-amis">
+      <h2 class="page-title">Amis</h2>
+      <p class="sous-titre">Retrouve tes amis et suis leurs progressions.</p>
+      <section>
+        <h3>Ajouter un ami</h3>
+        <form id="fRechercheAmi">
+          <label for="rechercheAmi">Rechercher par pseudo</label>
+          <input id="rechercheAmi" minlength="2" maxlength="24" placeholder="Ex. Alex" autocomplete="off">
+          <button type="submit">Rechercher</button>
+        </form>
+        <div id="resultatsAmis"><small>Recherche un membre par son pseudo pour l’ajouter.</small></div>
+      </section>
+      <section>
+        <h3>Demandes d’amis</h3>
+        <div id="demandesAmis"><small>Aucune demande en attente.</small></div>
+      </section>
+      <section>
+        <h3>Mes amis</h3>
+        <div id="listeAmis"><small>Chargement…</small></div>
+      </section>
+    </div>
+
     <div class="page" id="page-profil">
       <h2 class="page-title">Mon profil</h2>
       <section>
@@ -198,6 +220,7 @@ function naviguer(page) {
   });
   $("fabAjouter").hidden = page === "ajout";
   $("navigation").hidden = page === "ajout";
+  if (page === "amis" && uid) chargerAmis();
   window.scrollTo({top:0, behavior:"instant"});
 }
 document.addEventListener("click", e => {
@@ -226,7 +249,14 @@ const nomPays = new Intl.DisplayNames(["fr"], { type: "region" });
 $("pays").append(new Option("Choisir…", ""), ...codes.map((c) => new Option(nomPays.of(c), c)));
 
 const RANGS = ["Fer","Bronze","Argent","Or","Platine","Diamant","Maître","Légende"];
-const nomDivision = (i) => RANGS[Math.floor(i / 3)] + " " + ["III","II","I"][i % 3];
+const DIVISIONS = ["III","II","I"];
+const NOMS_RANGS_SPORT = {
+  natation: ["Poisson-clown","Hippocampe","Tortue marine","Dauphin","Espadon","Grand requin blanc","Baleine bleue","Orque"],
+  velo: ["Draisienne","Tricycle","Vélo de ville","Gravel","Vélo de route","Vélo de chrono","Vélo de piste","Superbike"],
+  course: ["Tortue","Mouton","Renard","Loup","Guépard","Étalon","Tigre","Lion"]
+};
+const nomDivision = (i) => RANGS[Math.floor(i / 3)] + " " + DIVISIONS[i % 3];
+const nomRangSport = (sport, i) => (NOMS_RANGS_SPORT[sport]?.[Math.floor(i / 3)] || RANGS[Math.floor(i / 3)]) + " " + DIVISIONS[i % 3];
 const SPORTS = { natation: "Natation", velo: "Vélo", course: "Course" };
 let uid = null;
 
@@ -443,17 +473,17 @@ function afficherRangs(lignes) {
   const parSport = Object.fromEntries(Object.keys(SPORTS).map(s => [s, lignes.find(x => x.sport === s) || {points:0}]));
   const total = Object.values(parSport).reduce((sum, ligne) => sum + Number(ligne.points || 0), 0) / 3;
   const cartes = [{nom:"Global multisport", points:total, detail:"Moyenne de tes trois disciplines"},
-    ...Object.keys(SPORTS).map(s => ({nom:SPORTS[s], points:Number(parSport[s].points || 0), detail:"Progression dans cette discipline"}))];
+    ...Object.keys(SPORTS).map(s => ({nom:SPORTS[s], sport:s, points:Number(parSport[s].points || 0), detail:"Progression dans cette discipline"}))];
   $("rangs").replaceChildren(...cartes.map(c => {
     const r = calculerRang(c.points);
     const carte = document.createElement("article"); carte.className = "rang-carte";
     const titre = document.createElement("h3"); titre.textContent = c.nom;
-    const valeur = document.createElement("div"); valeur.className = "rang-valeur"; valeur.textContent = nomDivision(r.division);
+    const valeur = document.createElement("div"); valeur.className = "rang-valeur"; valeur.textContent = c.sport ? nomRangSport(c.sport, r.division) : nomDivision(r.division);
     const points = document.createElement("div"); points.className = "rang-points"; points.textContent = Math.floor(r.points).toLocaleString("fr-FR") + " points";
     const barre = document.createElement("progress"); barre.max = 1; barre.value = r.progression; barre.setAttribute("aria-label", "Progression vers la division suivante");
     const meta = document.createElement("div"); meta.className = "rang-meta";
     const gauche = document.createElement("span"); gauche.textContent = c.detail;
-    const droite = document.createElement("strong"); droite.textContent = r.division === 23 ? "Rang maximal" : r.restant + " pts avant " + nomDivision(r.division + 1);
+    const droite = document.createElement("strong"); droite.textContent = r.division === 23 ? "Rang maximal" : r.restant + " pts avant " + (c.sport ? nomRangSport(c.sport, r.division + 1) : nomDivision(r.division + 1));
     meta.append(gauche, droite); carte.append(titre, valeur, points, barre, meta); return carte;
   }));
 }
@@ -518,6 +548,105 @@ async function chargerStatistiques(){
   if(error){dire("Erreur de chargement des statistiques : "+error.message);return;}
   afficherStatistiques(data||[]);
 }
+
+// Espace Amis : toutes les opérations passent par des fonctions SQL sécurisées.
+function elementTexte(tag, classe, contenu) {
+  const el = document.createElement(tag);
+  if (classe) el.className = classe;
+  el.textContent = contenu ?? "";
+  return el;
+}
+function afficherRechercheAmis(lignes) {
+  const zone = $("resultatsAmis"); zone.replaceChildren();
+  if (!lignes.length) { zone.append(elementTexte("small", "", "Aucun membre trouvé.")); return; }
+  for (const m of lignes) {
+    const bloc = elementTexte("div", "activite", "");
+    const entete = elementTexte("div", "activite-entete", m.pseudo);
+    const lieu = elementTexte("small", "", [m.region, m.pays && nomPays.of(m.pays)].filter(Boolean).join(", "));
+    bloc.append(entete, lieu);
+    if (m.relation === "aucune") {
+      const b = elementTexte("button", "", "Ajouter"); b.type = "button";
+      b.addEventListener("click", async () => {
+        b.disabled = true;
+        const {error} = await sb.rpc("areos_envoyer_demande_ami", {p_cible:m.user_id});
+        if (error) { b.disabled = false; dire("Impossible d’envoyer la demande : " + error.message); return; }
+        b.textContent = "Demande envoyée"; await chargerAmis();
+      }); bloc.append(b);
+    } else {
+      bloc.append(elementTexte("small", "", ({ami:"Déjà ami",envoyee:"Demande envoyée",recue:"Cette personne t’a envoyé une demande"})[m.relation] || ""));
+    }
+    zone.append(bloc);
+  }
+}
+function afficherDemandesAmis(lignes) {
+  const zone = $("demandesAmis"); zone.replaceChildren();
+  if (!lignes.length) { zone.append(elementTexte("small", "", "Aucune demande en attente.")); return; }
+  for (const d of lignes) {
+    const bloc = elementTexte("div", "activite", "");
+    bloc.append(elementTexte("div", "activite-entete", d.pseudo));
+    if (d.sens === "recue") {
+      const actions = elementTexte("div", "actions-activite", "");
+      const accepter = elementTexte("button", "", "Accepter"); accepter.type = "button";
+      const refuser = elementTexte("button", "supprimer", "Refuser"); refuser.type = "button";
+      const traiter = async (oui, bouton) => {
+        accepter.disabled = refuser.disabled = true;
+        const {error} = await sb.rpc("areos_repondre_demande_ami", {p_demande:d.demande_id,p_accepter:oui});
+        if (error) { accepter.disabled = refuser.disabled = false; dire("Impossible de traiter la demande : " + error.message); return; }
+        await chargerAmis(); dire(oui ? "Demande acceptée." : "Demande refusée.");
+      };
+      accepter.addEventListener("click", () => traiter(true, accepter));
+      refuser.addEventListener("click", () => traiter(false, refuser));
+      actions.append(accepter,refuser); bloc.append(actions);
+    } else bloc.append(elementTexte("small", "", "Demande envoyée · en attente"));
+    zone.append(bloc);
+  }
+}
+function afficherListeAmis(lignes) {
+  const zone = $("listeAmis"); zone.replaceChildren();
+  if (!lignes.length) { zone.append(elementTexte("small", "", "Tu n’as pas encore d’amis. Recherche un pseudo pour commencer !")); return; }
+  const groupes = new Map();
+  for (const ligne of lignes) {
+    if (!groupes.has(ligne.user_id)) groupes.set(ligne.user_id, {profil:ligne, sports:{}});
+    groupes.get(ligne.user_id).sports[ligne.sport] = ligne;
+  }
+  for (const [id,g] of groupes) {
+    const bloc = elementTexte("article", "rang-carte", "");
+    bloc.append(elementTexte("h3", "", g.profil.pseudo));
+    const sports = g.sports;
+    const somme = ["natation","velo","course"].reduce((t,k)=>t+Number(sports[k]?.points||0),0)/3;
+    const global = calculerRang(somme);
+    bloc.append(elementTexte("div", "rang-valeur", "Global · " + nomDivision(global.division)));
+    for (const sport of ["natation","velo","course"]) {
+      const ligne = sports[sport] || {points:0};
+      const r = calculerRang(ligne.points);
+      const libelle = ({natation:"Natation",velo:"Vélo",course:"Course à pied"})[sport];
+      bloc.append(elementTexte("div", "rang-meta", libelle + " : " + nomRangSport(sport,r.division)));
+      const barre = document.createElement("progress"); barre.max=1; barre.value=r.progression; barre.setAttribute("aria-label","Progression de " + g.profil.pseudo + " en " + libelle); bloc.append(barre);
+    }
+    zone.append(bloc);
+  }
+}
+async function rechercherAmis(terme) {
+  if (!terme || terme.trim().length < 2) { $("resultatsAmis").replaceChildren(elementTexte("small","","Saisis au moins 2 caractères.")); return; }
+  $("resultatsAmis").replaceChildren(elementTexte("small","","Recherche…"));
+  const {data,error} = await sb.rpc("areos_rechercher_membres", {p_recherche:terme.trim()});
+  if (error) { $("resultatsAmis").replaceChildren(elementTexte("small","","Erreur : " + error.message)); return; }
+  afficherRechercheAmis(data||[]);
+}
+async function chargerAmis() {
+  if (!uid) return;
+  const [demandes, amis] = await Promise.all([
+    sb.rpc("areos_liste_demandes_amis"),
+    sb.rpc("areos_liste_amis_progression")
+  ]);
+  if (demandes.error) $("demandesAmis").replaceChildren(elementTexte("small","","Préparation de l’espace Amis nécessaire : exécute le fichier SQL fourni. Détail : " + demandes.error.message));
+  else afficherDemandesAmis(demandes.data||[]);
+  if (amis.error) $("listeAmis").replaceChildren(elementTexte("small","","Préparation de l’espace Amis nécessaire : exécute le fichier SQL fourni. Détail : " + amis.error.message));
+  else afficherListeAmis(amis.data||[]);
+}
+$("fRechercheAmi").addEventListener("submit", async (e) => {
+  e.preventDefault(); await rechercherAmis($("rechercheAmi").value);
+});
 
 $("fAuth").addEventListener("submit", async (e) => {
   e.preventDefault();
