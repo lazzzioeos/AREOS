@@ -1,0 +1,1167 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AREOS</title>
+<style>
+body{margin:0;background:#0e1118;color:#f2f4f8;font:16px/1.5 system-ui,sans-serif;color-scheme:dark}
+main{max-width:440px;margin:auto;padding:24px 16px}
+h1{letter-spacing:.12em;color:#f5c451;margin:0}
+section{background:#181d29;border-radius:16px;padding:18px;margin-top:16px}
+label{display:block;margin:12px 0 0;font-size:14px;color:#a7afbf}
+input,select,button{box-sizing:border-box;width:100%;font:inherit;min-height:48px;border-radius:12px;border:1px solid #2a3142;background:#0e1118;color:#f2f4f8;padding:0 12px}
+button{margin-top:16px;background:#f5c451;color:#14100a;border:0;font-weight:700}
+button.sec{background:#2a3142;color:#f2f4f8}
+button:disabled{opacity:.5}
+table{width:100%;border-collapse:collapse}td{padding:8px 0;border-bottom:1px solid #2a3142}
+.lien{background:none;color:#f5c451;font-weight:600}
+.tete{text-align:center;min-width:0}#nom{max-width:100%;margin:8px auto 4px;padding:0 4px;font-size:clamp(20px,6vw,28px);line-height:1.2;overflow-wrap:anywhere;word-break:normal;white-space:normal}
+.global{font-size:32px;font-weight:700;color:#f5c451}
+progress{width:100%;height:10px;accent-color:#f5c451}small{color:#a7afbf}
+summary{font-weight:700;min-height:44px;line-height:44px;cursor:pointer}
+.grille-ressenti{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}
+.choix-ressenti{margin:0;min-height:76px;padding:7px 2px;background:#0e1118;color:#f2f4f8;border:1px solid #2a3142;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px}
+.choix-ressenti span{font-size:25px;line-height:1.2}
+.choix-ressenti[aria-pressed="true"]{border:2px solid #f5c451;background:#292516}
+.activite{padding:12px 0;border-bottom:1px solid #2a3142}
+.activite:last-child{border-bottom:0}
+.actions-activite{display:flex;gap:8px;margin-top:8px}.actions-activite button{width:auto;flex:1;margin-top:0;min-height:40px;padding:0 10px}.actions-activite .supprimer{background:#512b35;color:#fff}
+.activite-entete{display:flex;justify-content:space-between;gap:8px;font-weight:700}
+#msg{min-height:24px;color:#ffd97a}
+.badge-saison{display:inline-block;margin-top:4px;padding:4px 9px;border-radius:999px;background:#292516;color:#f5c451;font-size:12px;font-weight:700}
+.ligne-saison{display:flex;flex-direction:column;gap:4px;padding:10px 0;border-bottom:1px solid #2a3142}
+.ligne-saison:last-child{border-bottom:0}
+.ligne-saison small{color:#a7afbf}
+[hidden]{display:none}
+body{padding-bottom:86px}
+main{padding:20px 16px 110px}
+.page{display:none}
+.page.active{display:block}
+.app-entete{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.app-entete .marque{font-size:25px;font-weight:800;letter-spacing:.14em;color:#f5c451}
+.app-entete small{color:#a7afbf}
+#navigation{position:fixed;z-index:20;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;padding:8px 6px calc(8px + env(safe-area-inset-bottom));background:#151a25;border-top:1px solid #2a3142}
+#navigation button{margin:0;min-height:54px;padding:5px 2px;background:transparent;color:#9da7b8;border:0;border-radius:10px;font-size:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+#navigation button .ico{font-size:19px;line-height:1.2}
+#navigation button[aria-current="page"]{color:#f5c451;background:#292516}
+#fabAjouter{position:fixed;z-index:21;right:max(20px,calc((100vw - 440px)/2 + 20px));bottom:91px;width:58px;height:58px;min-height:58px;border-radius:50%;font-size:30px;line-height:1;padding:0;box-shadow:0 6px 20px #0008;margin:0}
+.page-title{margin:8px 0 4px;font-size:24px}
+.sous-titre{color:#a7afbf;margin-top:0}
+.carte-resume{background:#181d29;border:1px solid #252c3b;border-radius:16px;padding:16px;margin-top:14px}
+.stats-grille{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}.stat-tuile{background:#0e1118;border:1px solid #2a3142;border-radius:12px;padding:12px;min-width:0}.stat-tuile strong{display:block;color:#f5c451;font-size:23px}.stat-tuile small{display:block}.barres-semaine{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));align-items:end;gap:6px;height:112px;margin:12px 0 4px}.semaine-col{height:100%;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:5px;min-width:0}.semaine-barre{width:100%;max-width:26px;min-height:3px;background:#f5c451;border-radius:5px 5px 2px 2px}.semaine-label{font-size:10px;color:#a7afbf}.stats-sport h3{margin:0}.stats-sport{margin-top:16px;padding-top:12px;border-top:1px solid #2a3142}
+.carte-resume h3{margin:0 0 6px}
+.rangs-grille{display:grid;grid-template-columns:1fr;gap:12px;margin-top:12px}.rang-carte{background:#0e1118;border:1px solid #2a3142;border-radius:14px;padding:14px}.rang-carte h3{margin:0 0 4px;font-size:16px;color:#a7afbf}.rang-valeur{font-size:25px;font-weight:800;color:#f5c451;margin:2px 0 8px}.rang-meta{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:#a7afbf;margin-top:6px}.rang-points{font-size:14px;color:#f2f4f8}.rang-carte progress{height:9px}
+
+.classement-onglets{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.classement-onglets button{margin:0;min-height:42px;padding:8px;font-size:13px;background:#202737;border:1px solid #414b60;color:#c4cad5}
+.classement-onglets button.actif{background:#f5c451;color:#111722;border-color:#f5c451;font-weight:800}
+.classement-perso-carte{background:#0e1118;border:1px solid #414b60;border-radius:14px;padding:16px;margin-top:12px}
+.classement-perso-position{font-size:34px;font-weight:900;color:#f5c451}
+.classement-perso-grille{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.classement-perso-stat{background:#202737;border-radius:10px;padding:10px}
+.classement-perso-stat strong{display:block;font-size:19px;color:#f5c451}
+
+#msg{position:sticky;top:0;z-index:10;background:#0e1118}
+@media(min-width:700px){#navigation{left:50%;right:auto;transform:translateX(-50%);width:440px;border:1px solid #2a3142;border-bottom:0;border-radius:16px 16px 0 0}}
+
+/* AREOS — espace amis et défis collectifs */
+#navigation{grid-template-columns:repeat(6,minmax(0,1fr))}
+#navigation button{font-size:11px;padding:8px 2px;min-width:0}
+#navigation .ico{display:block;font-size:18px;line-height:1.2}
+.defi-carte{background:#202737;border:1px solid #30394c;border-radius:14px;padding:14px;margin:12px 0}
+.defi-carte h4{margin:0 0 6px;color:#f5c451}
+.defi-meta,.membre-ligne{display:flex;justify-content:space-between;gap:8px;align-items:center;margin:8px 0}
+.membre-ligne{padding:7px 0;border-bottom:1px solid #30394c}
+.mini{font-size:12px;color:#a7afbf}
+.etat-ok{color:#8ed6a4}.etat-attente{color:#f5c451}
+.defi-carte progress{width:100%;height:10px}
+
+#zoneNotifications{position:relative}
+#btnNotifications{width:auto;min-width:48px;min-height:44px;margin:0;padding:6px 12px;background:#2a3142;color:#f5c451;border:1px solid #414b60;position:relative;font-size:20px}
+#compteurNotifications{display:none;position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 4px;border-radius:20px;background:#e05252;color:#fff;font-size:11px;line-height:18px;text-align:center}
+#panneauNotifications{position:absolute;right:0;top:52px;width:min(calc(100vw - 32px),360px);max-height:65vh;overflow:auto;z-index:30;background:#181d29;border:1px solid #414b60;border-radius:14px;padding:12px;box-shadow:0 12px 30px #0009}
+.notification{padding:12px 4px;border-bottom:1px solid #2a3142}
+.notification:last-child{border-bottom:0}
+.notification.non-lue{border-left:3px solid #f5c451;padding-left:10px}
+.notification-titre{font-weight:700}
+.notification-message{font-size:14px;color:#c4cad5;margin-top:3px}
+.notification-date{font-size:11px;color:#8f9aad;margin-top:5px}
+.notification-actions{display:flex;gap:8px;margin-top:8px}
+.notification-actions button{width:auto;min-height:34px;margin:0;padding:4px 10px;font-size:12px}
+.classement-ligne{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:8px;align-items:center;padding:11px 0;border-bottom:1px solid #2a3142}
+.classement-ligne:last-child{border-bottom:0}
+.classement-rang{font-weight:800;color:#f5c451}
+.classement-pseudo{font-weight:700;overflow-wrap:anywhere}
+.classement-detail{font-size:12px;color:#a7afbf}
+.classement-points{text-align:right;font-weight:700;white-space:nowrap}
+.classement-percentile{font-size:12px;color:#a7afbf;text-align:right}
+
+
+</style>
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#0e1118">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AREOS">
+</head>
+<body>
+<main>
+  <div id="brandAuth"><h1>AREOS</h1><div>Train. Evolve. Rise.</div></div>
+  <p id="msg" role="status"></p>
+
+  <section id="auth" hidden>
+    <h2 id="titreAuth"></h2>
+    <form id="fAuth">
+      <div id="champPseudo"><label for="pseudoNew">Pseudo</label><input id="pseudoNew" minlength="3" maxlength="24" autocomplete="nickname"></div>
+      <label for="email">Adresse e-mail</label><input id="email" type="email" autocomplete="email" required>
+      <label for="mdp">Mot de passe (8 caractères minimum)</label><input id="mdp" type="password" minlength="8" required>
+      <button id="valider"></button>
+    </form>
+    <button id="bascule" class="lien" type="button"></button>
+  </section>
+
+  <div id="app" hidden>
+    <div class="app-entete">
+      <div><div class="marque">AREOS</div><small>TRAIN. EVOLVE. RISE.</small></div>
+      <div id="zoneNotifications">
+        <button id="btnNotifications" type="button" aria-label="Notifications" aria-expanded="false">🔔<span id="compteurNotifications">0</span></button>
+        <div id="panneauNotifications" hidden>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+            <strong>Notifications</strong>
+            <button id="toutLireNotifications" class="sec" type="button" style="width:auto;min-height:34px;margin:0;padding:4px 8px;font-size:12px">Tout lire</button>
+          </div>
+          <div id="listeNotifications"><small>Aucune notification.</small></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="page active" id="page-accueil">
+      <section class="tete">
+        <h2 id="nom"></h2>
+        <small id="lieu"></small>
+        <p><small>Rang global</small><br><span class="global" id="global"></span></p>
+        <progress id="barre" max="1"></progress>
+        <small id="suite"></small>
+      </section>
+      <section class="carte-resume">
+        <h2>Bienvenue sur AREOS</h2>
+        <p class="sous-titre">Prêt à faire progresser ton rang ?</p>
+        <p>Ajoute tes entraînements avec le bouton <strong>+</strong> et retrouve tes performances dans les différents onglets.</p>
+      </section>
+    </div>
+
+    <div class="page" id="page-statistiques">
+      <h2 class="page-title">Statistiques</h2>
+      <p class="sous-titre">Ton activité sportive en un coup d’œil.</p>
+      <section>
+        <h3>Vue d’ensemble</h3>
+        <div class="stats-grille" id="statsResume"><div class="stat-tuile"><small>Séances</small><strong>—</strong></div><div class="stat-tuile"><small>Ressenti moyen</small><strong>—</strong></div></div>
+      </section>
+      <section>
+        <h3>Volume total par discipline</h3>
+        <div class="stats-grille" id="statsVolumes"></div>
+      </section>
+      <section>
+        <h3>Évolution sur les 8 dernières semaines</h3>
+        <div id="statsEvolution"><small>Chargement des statistiques…</small></div>
+      </section>
+    </div>
+
+    <div class="page" id="page-seances">
+      <h2 class="page-title">Mes séances</h2>
+      <p class="sous-titre">Retrouve, modifie ou supprime tes séances manuelles.</p>
+      <section><div id="historique"><small>Aucune séance pour le moment.</small></div></section>
+    </div>
+
+    <div class="page" id="page-classement">
+      <h2 class="page-title">Classement</h2>
+      <p class="sous-titre">Ta progression dans chaque discipline.</p>
+      <section><h2>Mes rangs</h2><p class="sous-titre">Un rang global et un rang dans chaque discipline.</p><div class="rangs-grille" id="rangs"></div></section>
+      <section>
+        <h2>Classements communautaires</h2>
+        <p class="sous-titre">Retrouve d’abord ta position, puis consulte le classement complet.</p>
+        <div class="classement-onglets" role="tablist" aria-label="Vue du classement">
+          <button type="button" id="ongletMonClassement" class="actif" role="tab" aria-selected="true">Mon classement</button>
+          <button type="button" id="ongletClassementTotal" role="tab" aria-selected="false">Classement total</button>
+        </div>
+        <div id="vueMonClassement">
+          <div id="classementPersonnel"><small>Chargement de ton classement…</small></div>
+        </div>
+        <div id="vueClassementTotal" hidden>
+        <label for="classementType">Période</label>
+        <select id="classementType">
+          <option value="saison">Saison en cours</option>
+          <option value="permanent">Permanent</option>
+        </select>
+        <label for="classementSport">Discipline</label>
+        <select id="classementSport">
+          <option value="global">Global</option>
+          <option value="natation">Natation</option>
+          <option value="velo">Vélo</option>
+          <option value="course">Course à pied</option>
+        </select>
+        <label for="classementScope">Périmètre</label>
+        <select id="classementScope">
+          <option value="monde">Monde</option>
+          <option value="pays">Pays</option>
+          <option value="region">Région</option>
+          <option value="amis">Amis</option>
+        </select>
+        <div id="classementInfo" class="mini" aria-live="polite">Choisis les filtres pour afficher le classement.</div>
+        <div id="classementListe"><small>Chargement du classement…</small></div>
+        </div>
+      </section>
+    </div>
+
+    <div class="page" id="page-saisons">
+      <h2 class="page-title">Saisons AREOS</h2>
+      <p class="sous-titre">Chaque saison marque une nouvelle étape de ta progression.</p>
+      <section>
+        <h3>Saison actuelle</h3>
+        <div id="saisonActuelle"><small>Chargement des saisons…</small></div>
+      </section>
+      <section>
+        <h3>Prochaine saison</h3>
+        <div id="saisonProchaine"><small>Chargement…</small></div>
+      </section>
+      <section>
+        <h3>Historique des saisons</h3>
+        <div id="historiqueSaisons"><small>Chargement de ton historique…</small></div>
+      </section>
+    </div>
+
+    <div class="page" id="page-amis">
+      <h2 class="page-title">Amis</h2>
+      <p class="sous-titre">Retrouve tes amis et suis leurs progressions.</p>
+      <section>
+        <h3>Ajouter un ami</h3>
+        <form id="fRechercheAmi">
+          <label for="rechercheAmi">Rechercher par pseudo</label>
+          <input id="rechercheAmi" minlength="3" maxlength="24" placeholder="Ex. Alex" autocomplete="off">
+          <button type="submit">Rechercher</button>
+        </form>
+        <div id="resultatsAmis"><small>Recherche un membre par son pseudo pour l’ajouter.</small></div>
+      </section>
+      <section>
+        <h3>Demandes d’amis</h3>
+        <div id="demandesAmis"><small>Aucune demande en attente.</small></div>
+      </section>
+      <section>
+        <h3>Mes amis</h3>
+        <div id="listeAmis"><small>Chargement…</small></div>
+      </section>
+      <section>
+        <h3>Défis entre amis</h3>
+        <p class="sous-titre">Forme une équipe de 3 membres maximum, créateur compris. Au moins 2 membres doivent contribuer pour valider le défi.</p>
+        <div id="defisAmis"><small>Chargement des défis…</small></div>
+      </section>
+      <section>
+        <h3>Invitations aux équipes</h3>
+        <div id="invitationsDefis"><small>Aucune invitation en attente.</small></div>
+      </section>
+    </div>
+
+    <div class="page" id="page-profil">
+      <h2 class="page-title">Mon profil</h2>
+      <section>
+        <form id="fProfil">
+          <label for="pseudo">Pseudo</label><input id="pseudo" minlength="3" maxlength="24" required>
+          <label for="pays">Pays</label><select id="pays"></select>
+          <label for="region">Région</label><input id="region" maxlength="60">
+          <button>Enregistrer</button>
+        </form>
+        <p><small id="depuis"></small></p>
+        <button id="sortir" class="sec">Se déconnecter</button>
+      </section>
+    </div>
+
+    <div class="page" id="page-ajout">
+      <h2 class="page-title" id="titrePageActivite">Ajouter une séance</h2>
+      <p class="sous-titre">Enregistre ton entraînement et ton ressenti.</p>
+      <section>
+        <form id="fActivite">
+          <label for="sportActivite">Sport</label>
+          <select id="sportActivite" required>
+            <option value="natation">Natation</option><option value="velo">Vélo</option>
+            <option value="course">Course à pied</option><option value="muscu">Musculation</option>
+          </select>
+          <label for="dateActivite">Date</label><input id="dateActivite" type="date" required>
+          <div id="blocDistance">
+            <label for="distanceActivite" id="labelDistance">Distance (mètres)</label>
+            <input id="distanceActivite" type="number" min="0.01" step="any" inputmode="decimal" placeholder="Ex. 1500">
+          </div>
+          <label for="dureeActivite">Durée en minutes <small>(facultative sauf musculation)</small></label>
+          <input id="dureeActivite" type="number" min="1" step="1" inputmode="numeric" placeholder="Ex. 45">
+          <label for="typeActivite">Type de séance <small>(facultatif)</small></label>
+          <input id="typeActivite" maxlength="80" placeholder="Ex. endurance, fractionné…">
+          <label>Comment as-tu ressenti cette séance ?</label>
+          <div class="grille-ressenti" id="choixRessenti" role="group" aria-label="Ressenti de la séance">
+            <button class="choix-ressenti" type="button" data-note="1" aria-pressed="false"><span>😞</span>1 · Mauvais</button>
+            <button class="choix-ressenti" type="button" data-note="2" aria-pressed="false"><span>🙁</span>2 · Plutôt mauvais</button>
+            <button class="choix-ressenti" type="button" data-note="3" aria-pressed="false"><span>😐</span>3 · Normal</button>
+            <button class="choix-ressenti" type="button" data-note="4" aria-pressed="false"><span>🙂</span>4 · Plutôt bon</button>
+            <button class="choix-ressenti" type="button" data-note="5" aria-pressed="false"><span>😄</span>5 · Bon</button>
+          </div>
+          <button id="enregistrerActivite">Enregistrer la séance</button>
+          <button id="annulerModification" class="sec" type="button" hidden>Annuler la modification</button>
+          <button id="retourSeances" class="sec" type="button">Retour aux séances</button>
+        </form>
+      </section>
+    </div>
+
+    <nav id="navigation" aria-label="Navigation principale">
+      <button type="button" data-page="accueil" aria-current="page"><span class="ico">⌂</span>Accueil</button>
+      <button type="button" data-page="statistiques"><span class="ico">▥</span>Stats</button>
+      <button type="button" data-page="seances"><span class="ico">◷</span>Séances</button>
+      <button type="button" data-page="classement"><span class="ico">♛</span>Rangs</button>
+      <button type="button" data-page="saisons"><span class="ico">◷</span>Saisons</button>
+      <button type="button" data-page="amis"><span class="ico">●</span>Amis</button>
+      <button type="button" data-page="profil"><span class="ico">●</span>Profil</button>
+    </nav>
+    <button id="fabAjouter" type="button" aria-label="Ajouter une séance">+</button>
+  </div>
+</main>
+
+<!-- Chargement de Supabase JS v2 -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const dire = (t) => { $("msg").textContent = t; };
+
+let pageActive = "accueil";
+function naviguer(page) {
+  pageActive = page;
+  document.querySelectorAll(".page").forEach(p => p.classList.toggle("active", p.id === "page-" + page));
+  document.querySelectorAll("#navigation button[data-page]").forEach(b => {
+    if (b.dataset.page === page) b.setAttribute("aria-current", "page");
+    else b.removeAttribute("aria-current");
+  });
+  $("fabAjouter").hidden = page === "ajout";
+  $("navigation").hidden = page === "ajout";
+  if (page === "amis" && uid) chargerAmis();
+  if (page === "classement" && uid) chargerClassement();
+  if (page === "saisons" && uid) chargerSaisons();
+  window.scrollTo({top:0, behavior:"instant"});
+}
+document.addEventListener("click", e => {
+  const onglet = e.target.closest("#navigation button[data-page]");
+  if (onglet) naviguer(onglet.dataset.page);
+});
+$("fabAjouter").addEventListener("click", () => {
+  terminerModification();
+  $("titrePageActivite").textContent = "Ajouter une séance";
+  naviguer("ajout");
+});
+$("retourSeances").addEventListener("click", () => naviguer("seances"));
+
+// Saisons AREOS : lecture des saisons publiques et de l'historique personnel des resets.
+const formatDateSaison = (valeur) => valeur
+  ? new Date(valeur + "T12:00:00").toLocaleDateString("fr-FR", {day:"numeric",month:"long",year:"numeric"})
+  : "Date inconnue";
+
+function formatFinSaison(valeur) {
+  if (!valeur) return "Date inconnue";
+  const d = new Date(valeur + "T12:00:00");
+  d.setDate(d.getDate() - 1); // La date de fin en base est exclusive.
+  return d.toLocaleDateString("fr-FR", {day:"numeric",month:"long",year:"numeric"});
+}
+
+function libelleDivisionSaison(valeur) {
+  const noms = ["Fer","Bronze","Argent","Or","Platine","Diamant","Maître","Légende"];
+  const d = Number(valeur);
+  if (!Number.isInteger(d) || d < 0 || d > 23) return "Division inconnue";
+  return noms[Math.floor(d / 3)] + " " + ["III","II","I"][d % 3];
+}
+
+async function chargerSaisons() {
+  if (!uid) return;
+  const actuelle = $("saisonActuelle");
+  const prochaine = $("saisonProchaine");
+  const historique = $("historiqueSaisons");
+  actuelle.replaceChildren(elementTexte("small", "", "Chargement…"));
+  prochaine.replaceChildren(elementTexte("small", "", "Chargement…"));
+  historique.replaceChildren(elementTexte("small", "", "Chargement…"));
+
+  const [{data: saisons, error: erreurSaisons}, {data: resets, error: erreurResets}] = await Promise.all([
+    sb.from("areos_saisons").select("id,nom,debut,fin,statut").order("debut", {ascending:true}),
+    sb.rpc("areos_lire_historique_saisons")
+  ]);
+
+  if (erreurSaisons) {
+    actuelle.replaceChildren(elementTexte("small", "", "Impossible de charger les saisons : " + erreurSaisons.message));
+    prochaine.replaceChildren(elementTexte("small", "", "—"));
+  } else {
+    const liste = saisons || [];
+    const active = liste.find(x => x.statut === "en_cours");
+    const planifiee = liste.find(x => x.statut === "planifiee");
+    const afficherCarte = (zone, saison, vide) => {
+      zone.replaceChildren();
+      if (!saison) { zone.append(elementTexte("p", "mini", vide)); return; }
+      const nom = elementTexte("strong", "", saison.nom);
+      const dates = elementTexte("p", "mini", formatDateSaison(saison.debut) + " — " + formatFinSaison(saison.fin));
+      const statut = elementTexte("span", "badge-saison", saison.statut === "en_cours" ? "En cours" : saison.statut === "planifiee" ? "À venir" : "Terminée");
+      zone.append(nom, dates, statut);
+    };
+    afficherCarte(actuelle, active, planifiee ? "Aucune saison en cours pour le moment." : "Aucune saison en cours.");
+    afficherCarte(prochaine, planifiee, "Aucune prochaine saison programmée.");
+    const precedentes = liste.filter(x => x.statut === "terminee");
+    if (!precedentes.length) {
+      historique.replaceChildren(elementTexte("small", "", "Aucune saison terminée pour le moment."));
+    } else {
+      historique.replaceChildren();
+      for (const saison of precedentes) {
+        const bloc = document.createElement("div");
+        bloc.className = "ligne-saison";
+        bloc.append(
+          elementTexte("strong", "", saison.nom),
+          elementTexte("small", "", formatDateSaison(saison.debut) + " — " + formatFinSaison(saison.fin))
+        );
+        historique.append(bloc);
+      }
+    }
+  }
+
+  if (erreurResets) {
+    historique.append(elementTexte("small", "", "Historique personnel des resets indisponible : " + erreurResets.message));
+  } else if (resets?.length) {
+    const titre = elementTexte("h4", "", "Mes resets de rang");
+    historique.append(titre);
+    for (const ligne of resets) {
+      const bloc = document.createElement("div");
+      bloc.className = "ligne-saison";
+      const discipline = ({natation:"Natation",velo:"Vélo",course:"Course à pied"})[ligne.sport] || ligne.sport;
+      const detail = libelleDivisionSaison(ligne.ancienne_division) + " → " + libelleDivisionSaison(ligne.nouvelle_division);
+      const points = Number(ligne.points_retires || 0) / 1000000;
+      bloc.append(
+        elementTexte("strong", "", ligne.saison_nom + " · " + discipline),
+        elementTexte("small", "", detail + " · " + points.toLocaleString("fr-FR") + " points retirés" + (ligne.inactif ? " · Inactivité" : ""))
+      );
+      historique.append(bloc);
+    }
+  } else if (!erreurResets) {
+    historique.append(elementTexte("small", "", "Aucun reset personnel enregistré pour le moment."));
+  }
+}
+
+// Arrêt explicite si la bibliothèque Supabase n'a pas été chargée.
+if (!window.supabase) {
+  $("auth").hidden = false;
+  dire("Erreur : impossible de charger Supabase. Vérifie ta connexion puis recharge la page.");
+  throw new Error("Supabase indisponible");
+}
+
+// La clé publishable est publique : la sécurité est assurée par les règles de la base.
+const sb = window.supabase.createClient("https://tfzwgeiqagttttkyjrpp.supabase.co", "sb_publishable_OC1j1vhAKFsYEI0J3mW4FQ_cGhbm8Ui");
+
+const codes = ["FR","BE","CH","CA","LU","MC","MA","DZ","TN","SN","CI","ES","IT","DE","GB","PT","NL","US"];
+const nomPays = new Intl.DisplayNames(["fr"], { type: "region" });
+$("pays").append(new Option("Choisir…", ""), ...codes.map((c) => new Option(nomPays.of(c), c)));
+
+const RANGS = ["Fer","Bronze","Argent","Or","Platine","Diamant","Maître","Légende"]; // Référentiel historique des rangs par discipline
+const RANGS_GLOBAUX = ["Bleu","Aventurier","Explorateur","Baroudeur","Challenger","Élite","Champion","Gladiateur"];
+const DIVISIONS = ["III","II","I"];
+const NOMS_RANGS_SPORT = {
+  natation: ["Poisson-clown","Hippocampe","Tortue marine","Dauphin","Espadon","Grand requin blanc","Baleine bleue","Orque"],
+  velo: ["Draisienne","Tricycle","Vélo de ville","Gravel","Vélo de route","Vélo de chrono","Vélo de piste","Superbike"],
+  course: ["Tortue","Mouton","Renard","Loup","Guépard","Étalon","Tigre","Lion"]
+};
+const nomDivision = (i) => RANGS_GLOBAUX[Math.floor(i / 3)] + " " + DIVISIONS[i % 3];
+const nomRangSport = (sport, i) => (NOMS_RANGS_SPORT[sport]?.[Math.floor(i / 3)] || RANGS[Math.floor(i / 3)]) + " " + DIVISIONS[i % 3];
+const SPORTS = { natation: "Natation", velo: "Vélo", course: "Course" };
+let uid = null;
+
+// Déjà connecté un jour sur cet appareil ? (mémoire du navigateur, parfois indisponible)
+const dejaVenu = () => { try { return localStorage.getItem("areos_deja") === "1"; } catch { return false; } };
+const retenir = () => { try { localStorage.setItem("areos_deja", "1"); } catch {} };
+let mode = dejaVenu() ? "connexion" : "inscription";
+function montrerMode() {
+  const ins = mode === "inscription";
+  $("titreAuth").textContent = ins ? "Créer mon compte" : "Bon retour !";
+  $("champPseudo").hidden = !ins;
+  $("pseudoNew").required = ins;
+  $("mdp").autocomplete = ins ? "new-password" : "current-password";
+  $("valider").textContent = ins ? "M'inscrire" : "Se connecter";
+  $("bascule").textContent = ins ? "J'ai déjà un compte" : "Pas encore de compte ? S'inscrire";
+}
+$("bascule").addEventListener("click", () => { mode = mode === "connexion" ? "inscription" : "connexion"; dire(""); montrerMode(); });
+montrerMode();
+
+// Seuils en points, pour l'affichage uniquement (mêmes valeurs que le moteur)
+const SEUILS = [0,250,500,750,1000,1250,1500,1850,2200,2550,2900,3250,3650,4050,4450,4850,5250,5650,6150,6650,7150,7650,8650,9650];
+function entete(p) {
+  $("nom").textContent = p.pseudo;
+  $("lieu").textContent = [p.region, p.pays && nomPays.of(p.pays)].filter(Boolean).join(", ");
+}
+function calculerRang(pointsBruts) {
+  const points = Number(pointsBruts || 0) / 1e6;
+  let division = 0;
+  while (division < 23 && points >= SEUILS[division + 1]) division++;
+  const bas = SEUILS[division];
+  const haut = SEUILS[division + 1];
+  return { points, division, progression: division === 23 ? 1 : Math.max(0, Math.min(1, (points - bas) / (haut - bas))),
+    restant: division === 23 ? 0 : Math.max(0, Math.ceil(haut - points)) };
+}
+function rangGlobal(lignes) {
+  const moy = lignes.reduce((t, l) => t + Number(l.points || 0), 0) / 3;
+  const rang = calculerRang(moy);
+  $("global").textContent = nomDivision(rang.division);
+  $("barre").value = rang.progression;
+  $("suite").textContent = rang.division === 23 ? "Rang maximal" : rang.restant + " pts avant " + nomDivision(rang.division + 1);
+}
+
+
+// Notifications AREOS
+let minuterieNotifications = null;
+function dateNotification(iso) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  return d.toLocaleString("fr-FR", {day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
+}
+function mettreAJourCompteurNotifications(n) {
+  const badge = $("compteurNotifications");
+  badge.textContent = n > 99 ? "99+" : String(n);
+  badge.style.display = n > 0 ? "block" : "none";
+}
+async function chargerNotifications() {
+  if (!uid) return;
+  const zone = $("listeNotifications");
+  const {data,error} = await sb.from("areos_notifications")
+    .select("id,type,titre,message,donnees,lu,cree_le")
+    .order("cree_le",{ascending:false}).limit(30);
+  if (error) {
+    zone.replaceChildren(elementTexte("small","","Notifications indisponibles : "+error.message));
+    return;
+  }
+  const lignes = data || [];
+  mettreAJourCompteurNotifications(lignes.filter(x=>!x.lu).length);
+  zone.replaceChildren();
+  if (!lignes.length) {
+    zone.append(elementTexte("small","","Tu n’as pas encore de notification."));
+    return;
+  }
+  for (const n of lignes) {
+    const bloc = elementTexte("article","notification"+(n.lu?"":" non-lue"),"");
+    bloc.append(elementTexte("div","notification-titre",n.titre));
+    bloc.append(elementTexte("div","notification-message",n.message));
+    bloc.append(elementTexte("div","notification-date",dateNotification(n.cree_le)));
+    if (!n.lu) {
+      const actions=elementTexte("div","notification-actions","");
+      const lire=elementTexte("button","sec","Marquer comme lue");
+      lire.type="button";
+      lire.addEventListener("click",async()=>{
+        lire.disabled=true;
+        const {error}=await sb.from("areos_notifications").update({lu:true}).eq("id",n.id);
+        if(error){lire.disabled=false;dire("Impossible de marquer la notification comme lue : "+error.message);return;}
+        await chargerNotifications();
+      });
+      actions.append(lire);bloc.append(actions);
+    }
+    zone.append(bloc);
+  }
+}
+$("btnNotifications").addEventListener("click",async()=>{
+  const panneau=$("panneauNotifications");
+  panneau.hidden=!panneau.hidden;
+  $("btnNotifications").setAttribute("aria-expanded",String(!panneau.hidden));
+  if(!panneau.hidden) await chargerNotifications();
+});
+$("toutLireNotifications").addEventListener("click",async()=>{
+  if(!uid)return;
+  const {error}=await sb.from("areos_notifications").update({lu:true}).eq("lu",false);
+  if(error){dire("Impossible de tout marquer comme lu : "+error.message);return;}
+  await chargerNotifications();
+});
+function demarrerActualisationNotifications() {
+  if(minuterieNotifications) clearInterval(minuterieNotifications);
+  chargerNotifications();
+  minuterieNotifications=setInterval(chargerNotifications,30000);
+}
+function arreterActualisationNotifications() {
+  if(minuterieNotifications) clearInterval(minuterieNotifications);
+  minuterieNotifications=null;
+}
+
+async function afficher(session) {
+  const nouveau = session?.user.id ?? null;
+  if (nouveau) { retenir(); mode = "connexion"; dire(""); }
+  montrerMode();
+  $("fAuth").reset();
+  $("auth").hidden = !!nouveau;
+  $("brandAuth").hidden = !!nouveau;
+  $("app").hidden = true;
+  uid = nouveau;
+  if (!uid) { arreterActualisationNotifications(); mettreAJourCompteurNotifications(0); $("panneauNotifications").hidden=true; return; }
+  const [p, r] = await Promise.all([
+    sb.from("profiles").select("*").eq("user_id", uid).single(),
+    sb.from("rank_progress").select("sport,points,division").eq("user_id", uid),
+  ]);
+  if (p.error || r.error) return dire("Erreur de chargement : " + (p.error || r.error).message);
+  entete(p.data);
+  rangGlobal(r.data);
+  $("pseudo").value = p.data.pseudo;
+  $("pays").value = p.data.pays ?? "";
+  $("region").value = p.data.region ?? "";
+  $("depuis").textContent = "Inscrit le " + new Date(p.data.inscrit_le).toLocaleDateString("fr-FR");
+  afficherRangs(r.data || []);
+  $("app").hidden = false;
+  naviguer("accueil");
+  await Promise.all([chargerHistorique(), chargerStatistiques()]);
+  demarrerActualisationNotifications();
+}
+
+// Saisie et historique des séances
+let ressentiSelectionne = null;
+const aujourdHui = () => { const d = new Date(); return [d.getFullYear(), String(d.getMonth()+1).padStart(2,"0"), String(d.getDate()).padStart(2,"0")].join("-"); };
+const EMOJIS = {1:"😞",2:"🙁",3:"😐",4:"🙂",5:"😄"};
+const LIBELLES_RESSENTI = {1:"Mauvais",2:"Plutôt mauvais",3:"Normal",4:"Plutôt bon",5:"Bon"};
+function mettreAJourChampsSport() {
+  const sport = $("sportActivite").value;
+  const muscu = sport === "muscu";
+  $("blocDistance").hidden = muscu;
+  $("distanceActivite").required = !muscu;
+  $("dureeActivite").required = muscu;
+  $("labelDistance").textContent = sport === "natation" ? "Distance (mètres)" : "Distance (kilomètres)";
+  $("distanceActivite").placeholder = sport === "natation" ? "Ex. 1500" : "Ex. 10,5";
+}
+function choisirRessenti(note) {
+  ressentiSelectionne = note;
+  document.querySelectorAll(".choix-ressenti").forEach((b) => {
+    b.setAttribute("aria-pressed", String(Number(b.dataset.note) === note));
+  });
+}
+$("sportActivite").addEventListener("change", mettreAJourChampsSport);
+document.querySelectorAll(".choix-ressenti").forEach((b) => b.addEventListener("click", () => choisirRessenti(Number(b.dataset.note))));
+mettreAJourChampsSport();
+$("dateActivite").value = aujourdHui();
+
+function afficherHistorique(lignes) {
+  const zone = $("historique");
+  zone.replaceChildren();
+  if (!lignes.length) { zone.innerHTML = "<small>Aucune séance pour le moment.</small>"; return; }
+  for (const a of lignes) {
+    const bloc = document.createElement("div"); bloc.className = "activite";
+    const haut = document.createElement("div"); haut.className = "activite-entete";
+    const sport = document.createElement("span"); sport.textContent = ({natation:"Natation",velo:"Vélo",course:"Course à pied",muscu:"Musculation"})[a.sport] || a.sport;
+    const date = document.createElement("small"); date.textContent = new Date(a.date + "T12:00:00").toLocaleDateString("fr-FR");
+    haut.append(sport,date); bloc.append(haut);
+    const details = document.createElement("div");
+    const morceaux = [];
+    if (a.sport === "natation") morceaux.push(Number(a.metres).toLocaleString("fr-FR") + " m");
+    else if (a.sport === "velo" || a.sport === "course") morceaux.push((Number(a.metres)/1000).toLocaleString("fr-FR",{maximumFractionDigits:2}) + " km");
+    if (a.minutes) morceaux.push(a.minutes + " min");
+    if (a.type_activite) morceaux.push(a.type_activite);
+    details.textContent = morceaux.join(" · "); bloc.append(details);
+    const humeur = document.createElement("small");
+    const note = Number(a.ressenti);
+    humeur.textContent = Number.isInteger(note) && note >= 1 && note <= 5 ? "Ressenti : " + EMOJIS[note] + " " + LIBELLES_RESSENTI[note] : "Ressenti non renseigné";
+    bloc.append(humeur);
+    if (a.source === "manuel") {
+      const actions = document.createElement("div"); actions.className = "actions-activite";
+      const modifier = document.createElement("button"); modifier.type = "button"; modifier.className = "sec";
+      modifier.dataset.action = "modifier"; modifier.dataset.id = a.id; modifier.textContent = "Modifier";
+      const supprimer = document.createElement("button"); supprimer.type = "button"; supprimer.className = "supprimer";
+      supprimer.dataset.action = "supprimer"; supprimer.dataset.id = a.id; supprimer.textContent = "Supprimer";
+      actions.append(modifier, supprimer); bloc.append(actions);
+    }
+    zone.append(bloc);
+  }
+}
+let activiteEnModification = null;
+function terminerModification() {
+  activiteEnModification = null;
+  $("fActivite").reset();
+  $("dateActivite").value = aujourdHui();
+  ressentiSelectionne = null;
+  choisirRessenti(null);
+  mettreAJourChampsSport();
+  $("enregistrerActivite").textContent = "Enregistrer la séance";
+  $("annulerModification").hidden = true;
+}
+$("annulerModification").addEventListener("click", () => {
+  terminerModification();
+  $("titrePageActivite").textContent = "Ajouter une séance";
+  naviguer("seances");
+});
+
+$("historique").addEventListener("click", async (e) => {
+  const bouton = e.target.closest("button[data-action]");
+  if (!bouton) return;
+  const id = bouton.dataset.id;
+  if (bouton.dataset.action === "modifier") {
+    const {data,error} = await sb.from("activities")
+      .select("id,sport,date,metres,minutes,type_activite,ressenti,source")
+      .eq("id", id).single();
+    if (error) return dire("Impossible de charger cette séance : " + error.message);
+    if (data.source !== "manuel") return dire("Seules les séances saisies manuellement peuvent être modifiées.");
+    activiteEnModification = id;
+    $("sportActivite").value = data.sport;
+    mettreAJourChampsSport();
+    $("dateActivite").value = data.date;
+    $("distanceActivite").value = data.sport === "natation" ? data.metres : (data.metres == null ? "" : data.metres / 1000);
+    $("dureeActivite").value = data.minutes ?? "";
+    $("typeActivite").value = data.type_activite ?? "";
+    choisirRessenti(data.ressenti == null ? null : Number(data.ressenti));
+    $("enregistrerActivite").textContent = "Enregistrer les modifications";
+    $("titrePageActivite").textContent = "Modifier la séance";
+    $("annulerModification").hidden = false;
+    naviguer("ajout");
+    dire("Modification de la séance sélectionnée.");
+  } else if (bouton.dataset.action === "supprimer") {
+    if (!confirm("Supprimer définitivement cette séance ? Les points seront recalculés automatiquement.")) return;
+    bouton.disabled = true;
+    const {error} = await sb.from("activities").delete().eq("id", id);
+    if (error) { bouton.disabled = false; return dire("Impossible de supprimer : " + error.message); }
+    if (activiteEnModification === id) terminerModification();
+    await Promise.all([chargerHistorique(), rafraichirRangs(), chargerStatistiques()]);
+    dire("Séance supprimée. Les points ont été recalculés.");
+  }
+});
+
+async function chargerHistorique() {
+  const {data,error} = await sb.from("activities").select("id,sport,date,metres,minutes,type_activite,ressenti,source").order("date",{ascending:false}).limit(15);
+  if (error) return dire("Erreur de chargement des séances : " + error.message);
+  afficherHistorique(data || []);
+}
+$("fActivite").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!uid) return dire("Connecte-toi pour enregistrer une séance.");
+  if (!ressentiSelectionne) return dire("Choisis ton ressenti parmi les 5 smileys.");
+  const sport = $("sportActivite").value;
+  const distance = Number($("distanceActivite").value);
+  const duree = $("dureeActivite").value ? Number($("dureeActivite").value) : null;
+  if (sport !== "muscu" && (!Number.isFinite(distance) || distance <= 0)) return dire("Saisis une distance supérieure à zéro.");
+  if (sport === "muscu" && (!duree || duree <= 0)) return dire("Saisis la durée de ta séance de musculation.");
+  const metres = sport === "muscu" ? null : Math.round(sport === "natation" ? distance : distance * 1000);
+  if (sport !== "muscu" && metres <= 0) return dire("La distance est trop faible.");
+  const activite = {
+    sport, date: $("dateActivite").value, metres, minutes: duree,
+    type_activite: $("typeActivite").value.trim() || null, ressenti: ressentiSelectionne
+  };
+  if (!activite.date) return dire("Choisis la date de ta séance.");
+  $("enregistrerActivite").disabled = true;
+  dire(activiteEnModification ? "Modification de la séance…" : "Enregistrement de la séance…");
+  const resultat = activiteEnModification
+    ? await sb.from("activities").update(activite).eq("id", activiteEnModification)
+    : await sb.from("activities").insert(activite);
+  $("enregistrerActivite").disabled = false;
+  if (resultat.error) return dire("Impossible d'enregistrer : " + resultat.error.message);
+  const etaitModification = Boolean(activiteEnModification);
+  terminerModification();
+  $("titrePageActivite").textContent = "Ajouter une séance";
+  await Promise.all([chargerHistorique(), rafraichirRangs(), chargerStatistiques()]);
+  naviguer("seances");
+  dire(etaitModification ? "Séance modifiée. Les points ont été recalculés." : "Séance enregistrée ! Tes points ont été recalculés automatiquement.");
+});
+function afficherRangs(lignes) {
+  const parSport = Object.fromEntries(Object.keys(SPORTS).map(s => [s, lignes.find(x => x.sport === s) || {points:0}]));
+  const total = Object.values(parSport).reduce((sum, ligne) => sum + Number(ligne.points || 0), 0) / 3;
+  const cartes = [{nom:"Global multisport", points:total, detail:"Moyenne de tes trois disciplines"},
+    ...Object.keys(SPORTS).map(s => ({nom:SPORTS[s], sport:s, points:Number(parSport[s].points || 0), detail:"Progression dans cette discipline"}))];
+  $("rangs").replaceChildren(...cartes.map(c => {
+    const r = calculerRang(c.points);
+    const carte = document.createElement("article"); carte.className = "rang-carte";
+    const titre = document.createElement("h3"); titre.textContent = c.nom;
+    const valeur = document.createElement("div"); valeur.className = "rang-valeur"; valeur.textContent = c.sport ? nomRangSport(c.sport, r.division) : nomDivision(r.division);
+    const points = document.createElement("div"); points.className = "rang-points"; points.textContent = Math.floor(r.points).toLocaleString("fr-FR") + " points";
+    const barre = document.createElement("progress"); barre.max = 1; barre.value = r.progression; barre.setAttribute("aria-label", "Progression vers la division suivante");
+    const meta = document.createElement("div"); meta.className = "rang-meta";
+    const gauche = document.createElement("span"); gauche.textContent = c.detail;
+    const droite = document.createElement("strong"); droite.textContent = r.division === 23 ? "Rang maximal" : r.restant + " pts avant " + (c.sport ? nomRangSport(c.sport, r.division + 1) : nomDivision(r.division + 1));
+    meta.append(gauche, droite); carte.append(titre, valeur, points, barre, meta); return carte;
+  }));
+}
+
+function afficherClassementCommunautaire(lignes, type, scope) {
+  const zone = $("classementListe");
+  const perso = $("classementPersonnel");
+  zone.replaceChildren();
+  perso.replaceChildren();
+
+  const moi = (lignes || []).find(l => l.user_id === uid);
+  if (!moi) {
+    perso.append(elementTexte("div", "classement-perso-carte",
+      type === "saison"
+        ? "Tu n’es pas encore classé cette saison. Une séance validée en natation, vélo ou course à pied te rendra actif."
+        : "Ton classement personnel n’est pas disponible pour ce périmètre."));
+  } else {
+    const carte = elementTexte("div", "classement-perso-carte", "");
+    carte.append(elementTexte("div", "mini", "TA POSITION"));
+    carte.append(elementTexte("div", "classement-perso-position", "#" + moi.rang));
+    carte.append(elementTexte("div", "classement-pseudo", moi.pseudo || "Ton profil"));
+    const grille = elementTexte("div", "classement-perso-grille", "");
+    const statPoints = elementTexte("div", "classement-perso-stat", "");
+    statPoints.append(elementTexte("div", "mini", "Points"));
+    statPoints.append(elementTexte("strong", "", Math.round(Number(moi.points || 0) / 1000000).toLocaleString("fr-FR")));
+    const statPercentile = elementTexte("div", "classement-perso-stat", "");
+    statPercentile.append(elementTexte("div", "mini", "Percentile"));
+    statPercentile.append(elementTexte("strong", "", "Top " + Math.max(0, 100 - Number(moi.percentile || 0)).toFixed(1).replace(".", ",") + " %"));
+    grille.append(statPoints, statPercentile);
+    carte.append(grille);
+    carte.append(elementTexte("div", "classement-detail",
+      Number(moi.total_sportifs || 0) + " sportif(s) dans ce classement"));
+    perso.append(carte);
+  }
+
+  if (!lignes || !lignes.length) {
+    zone.append(elementTexte("small", "", type === "saison"
+      ? "Aucun sportif actif sur cette saison pour ce périmètre. Le classement apparaîtra après les premières séances validées."
+      : "Aucun sportif à afficher pour ce périmètre."));
+    return;
+  }
+  for (const ligne of lignes) {
+    const item = elementTexte("div", "classement-ligne", "");
+    item.append(elementTexte("div", "classement-rang", "#" + ligne.rang));
+    const identite = elementTexte("div", "", "");
+    identite.append(elementTexte("div", "classement-pseudo", ligne.pseudo || "Sportif AREOS"));
+    identite.append(elementTexte("div", "classement-detail",
+      ligne.user_id === uid ? "Toi" : (type === "saison" ? "Actif cette saison" : "Niveau permanent")));
+    const stats = elementTexte("div", "", "");
+    stats.append(elementTexte("div", "classement-points",
+      Math.round(Number(ligne.points || 0) / 1000000).toLocaleString("fr-FR") + " pts"));
+    stats.append(elementTexte("div", "classement-percentile",
+      "Top " + Math.max(0, 100 - Number(ligne.percentile || 0)).toFixed(1).replace(".", ",") + " %"));
+    item.append(identite, stats);
+    if (ligne.user_id === uid) item.style.borderLeft = "3px solid #f5c451";
+    zone.append(item);
+  }
+  const total = Number(lignes[0]?.total_sportifs || lignes.length);
+  $("classementInfo").textContent = total + " sportif(s) comparé(s) · " +
+    (scope === "monde" ? "Monde" : scope === "pays" ? "Pays" : scope === "region" ? "Région" : "Amis");
+}
+
+async function chargerClassement() {
+  if (!uid) return;
+  const type = $("classementType").value;
+  const sport = $("classementSport").value;
+  const scope = $("classementScope").value;
+  const zone = $("classementListe");
+  $("classementInfo").textContent = "Actualisation…";
+  zone.replaceChildren(elementTexte("small", "", "Chargement du classement…"));
+  $("classementPersonnel").replaceChildren(elementTexte("small", "", "Chargement de ton classement…"));
+  const { data, error } = await sb.rpc("areos_classement", {
+    p_type: type,
+    p_sport: sport,
+    p_scope: scope,
+    p_saison_id: null,
+    p_limite: 100
+  });
+  if (error) {
+    $("classementInfo").textContent = "Classement indisponible.";
+    zone.replaceChildren(elementTexte("small", "", "Erreur : " + error.message));
+    $("classementPersonnel").replaceChildren(elementTexte("small", "", "Erreur : " + error.message));
+    return;
+  }
+  afficherClassementCommunautaire(data || [], type, scope);
+}
+
+function afficherOngletClassement(onglet) {
+  const perso = onglet === "perso";
+  $("vueMonClassement").hidden = !perso;
+  $("vueClassementTotal").hidden = perso;
+  $("ongletMonClassement").classList.toggle("actif", perso);
+  $("ongletClassementTotal").classList.toggle("actif", !perso);
+  $("ongletMonClassement").setAttribute("aria-selected", String(perso));
+  $("ongletClassementTotal").setAttribute("aria-selected", String(!perso));
+}
+
+$("ongletMonClassement").addEventListener("click", () => afficherOngletClassement("perso"));
+$("ongletClassementTotal").addEventListener("click", () => afficherOngletClassement("total"));
+
+for (const id of ["classementType", "classementSport", "classementScope"]) {
+  $(id).addEventListener("change", chargerClassement);
+}
+
+async function rafraichirRangs() {
+  const {data,error} = await sb.from("rank_progress").select("sport,points,division");
+  if (error) return;
+  rangGlobal(data || []);
+  afficherRangs(data || []);
+}
+
+
+// Statistiques calculées à partir de toutes les séances visibles du compte.
+const SPORT_NOMS = {natation:"Natation",velo:"Vélo",course:"Course à pied",muscu:"Musculation"};
+function debutSemaine(date) {
+  const d = new Date(date + "T12:00:00");
+  const jour = (d.getDay() + 6) % 7;
+  d.setDate(d.getDate() - jour);
+  d.setHours(0,0,0,0);
+  return d;
+}
+function cleDate(d) { return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-"); }
+function afficherStatistiques(lignes) {
+  const total = lignes.length;
+  const notes = lignes.map(a => Number(a.ressenti)).filter(n => Number.isInteger(n) && n >= 1 && n <= 5);
+  const moyenne = notes.length ? notes.reduce((a,b)=>a+b,0)/notes.length : null;
+  $("statsResume").replaceChildren();
+  const tuile = (titre,valeur,detail="") => {
+    const el=document.createElement("div");el.className="stat-tuile";
+    const sm=document.createElement("small");sm.textContent=titre;
+    const st=document.createElement("strong");st.textContent=valeur;
+    el.append(sm,st);
+    if(detail){const d=document.createElement("small");d.textContent=detail;el.append(d);}
+    return el;
+  };
+  $("statsResume").append(tuile("Séances enregistrées",String(total)),tuile("Ressenti moyen",moyenne===null?"—":moyenne.toFixed(1).replace(".",",")+" / 5",notes.length+" séance(s) notée(s)"));
+  const sommes={natation:0,velo:0,course:0,muscu:0}, minutes={natation:0,velo:0,course:0,muscu:0};
+  for(const a of lignes){if(sommes[a.sport]===undefined)continue;sommes[a.sport]+=Number(a.metres)||0;minutes[a.sport]+=Number(a.minutes)||0;}
+  $("statsVolumes").replaceChildren(
+    tuile("Natation",(sommes.natation/1000).toLocaleString("fr-FR",{maximumFractionDigits:1})+" km",Math.round(minutes.natation)+" min"),
+    tuile("Vélo",(sommes.velo/1000).toLocaleString("fr-FR",{maximumFractionDigits:1})+" km",Math.round(minutes.velo)+" min"),
+    tuile("Course à pied",(sommes.course/1000).toLocaleString("fr-FR",{maximumFractionDigits:1})+" km",Math.round(minutes.course)+" min"),
+    tuile("Musculation",Math.round(minutes.muscu/60*10)/10+" h",Math.round(minutes.muscu)+" min")
+  );
+  const lundiActuel=debutSemaine(aujourdHui());
+  const semaines=Array.from({length:8},(_,i)=>{const d=new Date(lundiActuel);d.setDate(d.getDate()-(7*(7-i)));return {debut:cleDate(d),label:d.toLocaleDateString("fr-FR",{day:"2-digit",month:"2-digit"}),valeurs:{natation:0,velo:0,course:0,muscu:0}};});
+  const index=new Map(semaines.map((w,i)=>[w.debut,i]));
+  for(const a of lignes){const k=cleDate(debutSemaine(a.date));const i=index.get(k);if(i===undefined)continue;semaines[i].valeurs[a.sport]=(semaines[i].valeurs[a.sport]||0)+(Number(a.metres)||Number(a.minutes)||0);}
+  const zone=$("statsEvolution");zone.replaceChildren();
+  for(const sport of ["natation","velo","course","muscu"]){
+    const vals=semaines.map(w=>w.valeurs[sport]);const max=Math.max(...vals,1);
+    const bloc=document.createElement("div");bloc.className="stats-sport";
+    const h=document.createElement("h3");h.textContent=SPORT_NOMS[sport];bloc.append(h);
+    const chart=document.createElement("div");chart.className="barres-semaine";
+    semaines.forEach((w,i)=>{const col=document.createElement("div");col.className="semaine-col";const bar=document.createElement("div");bar.className="semaine-barre";bar.style.height=(vals[i]===0?3:Math.max(7,vals[i]/max*82))+"px";bar.title=sport==="natation"?(vals[i]/1000).toLocaleString("fr-FR")+" km":sport==="muscu"?Math.round(vals[i])+" min":(vals[i]/1000).toLocaleString("fr-FR")+" km";const lab=document.createElement("span");lab.className="semaine-label";lab.textContent=w.label;col.append(bar,lab);chart.append(col);});
+    bloc.append(chart);const unite=document.createElement("small");unite.textContent=sport==="muscu"?"Durée par semaine (minutes)":"Distance par semaine (km)";bloc.append(unite);zone.append(bloc);
+  }
+  if(!total){const p=document.createElement("p");p.textContent="Ajoute tes premières séances pour voir apparaître tes statistiques.";zone.prepend(p);}
+}
+async function chargerStatistiques(){
+  const {data,error}=await sb.from("activities").select("sport,date,metres,minutes,ressenti").order("date",{ascending:true});
+  if(error){dire("Erreur de chargement des statistiques : "+error.message);return;}
+  afficherStatistiques(data||[]);
+}
+
+// Espace Amis : toutes les opérations passent par des fonctions SQL sécurisées.
+function elementTexte(tag, classe, contenu) {
+  const el = document.createElement(tag);
+  if (classe) el.className = classe;
+  el.textContent = contenu ?? "";
+  return el;
+}
+
+function afficherRechercheAmis(lignes) {
+  const zone = $("resultatsAmis"); zone.replaceChildren();
+  if (!lignes.length) { zone.append(elementTexte("small", "", "Aucun membre trouvé.")); return; }
+  for (const m of lignes) {
+    const bloc = elementTexte("div", "activite", "");
+    bloc.append(elementTexte("div", "activite-entete", m.pseudo));
+    bloc.append(elementTexte("small", "", [m.region, m.pays && nomPays.of(m.pays)].filter(Boolean).join(", ")));
+    const b = elementTexte("button", "", m.relation === "aucune" ? "Ajouter" : "Demande envoyée");
+    b.type = "button"; b.disabled = m.relation !== "aucune";
+    if (m.relation === "aucune") b.addEventListener("click", async () => {
+      b.disabled = true;
+      const {error} = await sb.from("friendships").insert({requester_id:uid,addressee_id:m.user_id,status:"pending"});
+      if (error) { b.disabled=false; dire("Impossible d’envoyer la demande : "+error.message); return; }
+      b.textContent="Demande envoyée"; await chargerAmis();
+    });
+    bloc.append(b); zone.append(bloc);
+  }
+}
+function afficherDemandesAmis(lignes) {
+  const zone=$("demandesAmis"); zone.replaceChildren();
+  if(!lignes.length){zone.append(elementTexte("small","","Aucune demande en attente."));return;}
+  for(const d of lignes){
+    const bloc=elementTexte("div","activite","");
+    bloc.append(elementTexte("div","activite-entete",d.pseudo||"Membre AREOS"));
+    const sens=d.requester_id===uid?"envoyee":"recue";
+    if(sens==="recue"){
+      const actions=elementTexte("div","actions-activite","");
+      for(const [label,status] of [["Accepter","accepted"],["Refuser","rejected"]]){
+        const btn=elementTexte("button",status==="rejected"?"supprimer":"",label);btn.type="button";
+        btn.addEventListener("click",async()=>{
+          actions.querySelectorAll("button").forEach(x=>x.disabled=true);
+          const {error}=await sb.from("friendships").update({status}).eq("id",d.id).eq("status","pending");
+          if(error){dire("Impossible de traiter la demande : "+error.message);actions.querySelectorAll("button").forEach(x=>x.disabled=false);return;}
+          await chargerAmis();dire(status==="accepted"?"Demande acceptée.":"Demande refusée.");
+        });actions.append(btn);
+      }bloc.append(actions);
+    }else bloc.append(elementTexte("small","","Demande envoyée · en attente"));
+    zone.append(bloc);
+  }
+}
+function afficherListeAmis(lignes) {
+  const zone=$("listeAmis");zone.replaceChildren();
+  if(!lignes.length){zone.append(elementTexte("small","","Tu n’as pas encore d’amis. Recherche un pseudo pour commencer !"));return;}
+  const groupes=new Map();
+  for(const x of lignes){if(!groupes.has(x.user_id))groupes.set(x.user_id,{profil:x,sports:{}});groupes.get(x.user_id).sports[x.sport]=x;}
+  for(const [id,g] of groupes){
+    const bloc=elementTexte("article","rang-carte","");
+    bloc.append(elementTexte("h3","",g.profil.pseudo));
+    const somme=["natation","velo","course"].reduce((t,k)=>t+Number(g.sports[k]?.points||0),0)/3;
+    bloc.append(elementTexte("div","rang-valeur","Global · "+nomDivision(calculerRang(somme).division)));
+    for(const sport of ["natation","velo","course"]){
+      const r=calculerRang(g.sports[sport]?.points||0);
+      bloc.append(elementTexte("div","rang-meta",SPORTS[sport]+" : "+nomRangSport(sport,r.division)));
+    }zone.append(bloc);
+  }
+}
+async function rechercherAmis(terme){
+  if(!terme||terme.trim().length<3){$("resultatsAmis").replaceChildren(elementTexte("small","","Saisis au moins 3 caractères."));return;}
+  $("resultatsAmis").replaceChildren(elementTexte("small","","Recherche…"));
+  const {data,error}=await sb.rpc("areos_rechercher_utilisateurs",{p_terme:terme.trim()});
+  if(error){$("resultatsAmis").replaceChildren(elementTexte("small","","Erreur : "+error.message));return;}
+  const results=[];
+  for(const m of (data||[])){
+    const {data:rels,error:re}=await sb.from("friendships").select("id,requester_id,addressee_id,status")
+      .or(`and(requester_id.eq.${uid},addressee_id.eq.${m.user_id}),and(requester_id.eq.${m.user_id},addressee_id.eq.${uid})`);
+    if(re){dire("Erreur de vérification des relations : "+re.message);return;}
+    const r=rels?.[0];
+    results.push({...m,relation:!r?"aucune":r.status==="accepted"?"ami":r.requester_id===uid?"envoyee":"recue"});
+  }
+  afficherRechercheAmis(results);
+}
+async function chargerAmis(){
+  if(!uid)return;
+  const {data:rels,error}=await sb.from("friendships").select("id,requester_id,addressee_id,status")
+    .or(`requester_id.eq.${uid},addressee_id.eq.${uid}`).order("created_at",{ascending:false});
+  if(error){dire("Erreur de chargement des demandes : "+error.message);return;}
+  const pending=(rels||[]).filter(x=>x.status==="pending");
+  const otherIds=[...new Set(pending.map(x=>x.requester_id===uid?x.addressee_id:x.requester_id))];
+  let pendingProfiles=[];
+  if(otherIds.length){
+    const {data,error:pe}=await sb.from("profiles").select("user_id,pseudo").in("user_id",otherIds);
+    if(pe){dire("Erreur de lecture des profils : "+pe.message);return;}
+    pendingProfiles=data||[];
+  }
+  afficherDemandesAmis(pending.map(x=>({...x,pseudo:pendingProfiles.find(p=>p.user_id===(x.requester_id===uid?x.addressee_id:x.requester_id))?.pseudo})));
+  const friendIds=[...new Set((rels||[]).filter(x=>x.status==="accepted").map(x=>x.requester_id===uid?x.addressee_id:x.requester_id))];
+  if(!friendIds.length)afficherListeAmis([]);
+  else{
+    const [{data:profiles,error:pe},{data:ranks,error:re}]=await Promise.all([
+      sb.from("profiles").select("user_id,pseudo,pays,region").in("user_id",friendIds),
+      sb.from("rank_progress").select("user_id,sport,points,division").in("user_id",friendIds)
+    ]);
+    if(pe||re){$("listeAmis").textContent="Erreur de chargement des progressions : "+(pe||re).message;return;}
+    const combined=[];
+    for(const p of profiles||[])for(const sport of ["natation","velo","course"]){
+      const rank=(ranks||[]).find(x=>x.user_id===p.user_id&&x.sport===sport);
+      combined.push({...p,sport,points:rank?.points||0});
+    }
+    afficherListeAmis(combined);
+  }
+  await chargerDefisAmis();
+}
+async function chargerDefisAmis(){
+  const zone=$("defisAmis"), inv=$("invitationsDefis");
+  zone.replaceChildren();inv.replaceChildren();
+  const lundi=debutSemaine(aujourdHui());const lundiStr=cleDate(lundi);
+  const {data:challenges,error}=await sb.from("areos_challenges")
+    .select("id,template_code,lundi,categorie").eq("categorie","amis").eq("lundi",lundiStr);
+  if(error){zone.textContent="Impossible de charger les défis : "+error.message;return;}
+  if(!challenges?.length){zone.append(elementTexte("small","","Aucun défi entre amis pour cette semaine."));}
+  for(const c of challenges){
+    const {data:t,error:te}=await sb.from("areos_challenge_templates")
+      .select("nom,description,sport,objectif,unite,points").eq("code",c.template_code).single();
+    if(te){zone.append(elementTexte("small","","Erreur de lecture du défi : "+te.message));continue;}
+    const card=elementTexte("div","defi-carte","");
+    card.append(elementTexte("h4","",t.nom));
+    card.append(elementTexte("p","mini",`${t.description||""} · Objectif : ${Number(t.objectif).toLocaleString("fr-FR")} ${t.unite||""} · ${t.points} pts par membre`));
+    const {data:mine,error:me}=await sb.from("areos_challenge_participants")
+      .select("progression,termine").eq("challenge_id",c.id).eq("user_id",uid).maybeSingle();
+    if(me){card.append(elementTexte("small","", "Progression indisponible : "+me.message));}
+    else if(mine){
+      const pct=Math.min(100,Number(mine.progression||0)/Number(t.objectif||1)*100);
+      card.append(elementTexte("div","",`${Number(mine.progression||0).toLocaleString("fr-FR")} / ${Number(t.objectif).toLocaleString("fr-FR")} ${t.unite||""}`));
+      const prog=document.createElement("progress");prog.max=100;prog.value=pct;card.append(prog);
+      card.append(elementTexte("small",mine.termine?"etat-ok":"etat-attente",mine.termine?"Défi validé !":"En cours · 2 participants contributeurs minimum"));
+    }else card.append(elementTexte("small","mini","Crée une équipe ou rejoins une invitation pour commencer."));
+    const {data:teamRows,error:tre}=await sb.rpc("areos_lire_equipes_defi",{p_challenge_id:c.id});
+    if(!tre&&teamRows?.length){
+      const byTeam=new Map();for(const m of teamRows){if(!byTeam.has(m.team_id))byTeam.set(m.team_id,[]);byTeam.get(m.team_id).push(m);}
+      for(const [teamId,members] of byTeam){
+        const roster=elementTexte("div","mini","Ton équipe :");
+        members.forEach(m=>roster.append(elementTexte("div","membre-ligne","• "+m.pseudo+(m.membre_id===uid?" (toi)":""))));
+        card.append(roster);
+        if(members.length<3){
+          const select=document.createElement("select");select.append(new Option("Choisir un ami à inviter",""));
+          const {data:friendships}=await sb.from("friendships").select("requester_id,addressee_id")
+            .eq("status","accepted").or(`requester_id.eq.${uid},addressee_id.eq.${uid}`);
+          const ids=(friendships||[]).map(x=>x.requester_id===uid?x.addressee_id:x.requester_id);
+          const {data:ps}=ids.length?await sb.from("profiles").select("user_id,pseudo").in("user_id",ids):{data:[]};
+          const already=members.map(m=>m.membre_id);
+          (ps||[]).filter(p=>!already.includes(p.user_id)).forEach(p=>select.append(new Option(p.pseudo,p.user_id)));
+          const invite=elementTexte("button","","Inviter");invite.type="button";
+          invite.addEventListener("click",async()=>{
+            if(!select.value)return dire("Choisis un ami à inviter.");
+            invite.disabled=true;
+            const {error}=await sb.rpc("areos_inviter_ami_defi",{p_team_id:teamId,p_ami_id:select.value});
+            invite.disabled=false;if(error)return dire("Invitation impossible : "+error.message);
+            dire("Invitation envoyée.");await chargerDefisAmis();
+          });card.append(select,invite);
+        }
+      }
+    }else if(tre)card.append(elementTexte("small","","Lecture des équipes indisponible : "+tre.message));
+    else{
+      const create=elementTexte("button","","Créer mon équipe");create.type="button";
+      create.addEventListener("click",async()=>{
+        create.disabled=true;
+        const {error}=await sb.rpc("areos_creer_equipe",{p_challenge_id:c.id});
+        create.disabled=false;if(error)return dire("Création impossible : "+error.message);
+        dire("Équipe créée ! Tu peux maintenant inviter jusqu’à deux amis.");await chargerDefisAmis();
+      });card.append(create);
+    }
+    zone.append(card);
+  }
+  const {data:invitations,error:ie}=await sb.from("areos_challenge_invitations")
+    .select("id,team_id,inviter_id,statut,cree_le").eq("invited_id",uid).eq("statut","pending");
+  if(ie){inv.append(elementTexte("small","","Erreur de lecture des invitations : "+ie.message));return;}
+  if(!invitations?.length){inv.append(elementTexte("small","","Aucune invitation en attente."));return;}
+  for(const it of invitations){
+    const {data:profile}=await sb.from("profiles").select("pseudo").eq("user_id",it.inviter_id).maybeSingle();
+    const card=elementTexte("div","activite","");
+    card.append(elementTexte("div","activite-entete","Invitation de "+(profile?.pseudo||"un ami")));
+    const actions=elementTexte("div","actions-activite","");
+    for(const [label,yes] of [["Accepter",true],["Refuser",false]]){
+      const btn=elementTexte("button",yes?"":"supprimer",label);btn.type="button";
+      btn.addEventListener("click",async()=>{
+        btn.disabled=true;
+        const {error}=await sb.rpc("areos_repondre_invitation_defi",{p_invitation_id:it.id,p_accepter:yes});
+        if(error){btn.disabled=false;dire("Réponse impossible : "+error.message);return;}
+        dire(yes?"Invitation acceptée !":"Invitation refusée.");await chargerAmis();
+      });actions.append(btn);
+    }card.append(actions);inv.append(card);
+  }
+}
+$("fRechercheAmi").addEventListener("submit",async e=>{e.preventDefault();await rechercherAmis($("rechercheAmi").value);});
+$("fAuth").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const inscription = mode === "inscription";
+  const email = $("email").value.trim(), password = $("mdp").value, pseudo = $("pseudoNew").value.trim();
+  if (inscription && pseudo.length < 3) return dire("Choisis un pseudo d'au moins 3 caractères.");
+  dire("Patiente…");
+  const { data, error } = inscription
+    ? await sb.auth.signUp({ email, password, options: { data: { pseudo }, emailRedirectTo: location.origin + location.pathname } })
+    : await sb.auth.signInWithPassword({ email, password });
+  if (error) return dire("Refusé : " + error.message);
+  dire(inscription && !data.session ? "Compte à confirmer : ouvre le lien reçu par e-mail." : "");
+});
+
+$("fProfil").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const { error } = await sb.from("profiles").update({
+    pseudo: $("pseudo").value.trim(), pays: $("pays").value || null, region: $("region").value.trim() || null,
+  }).eq("user_id", uid);
+  if (!error) entete({ pseudo: $("pseudo").value.trim(), pays: $("pays").value, region: $("region").value.trim() });
+  dire(!error ? "Profil enregistré." : error.code === "23505" ? "Ce pseudo est déjà pris." : "Erreur : " + error.message);
+});
+
+$("sortir").addEventListener("click", () => sb.auth.signOut());
+// setTimeout : évite de rappeler Supabase depuis son propre gestionnaire
+sb.auth.onAuthStateChange((evt, session) => {
+  if (evt === "TOKEN_REFRESHED" || (session && session.user.id === uid)) return;
+  setTimeout(() => afficher(session), 0);
+});
+</script>
+
+<script>
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js").catch(err => console.warn("AREOS hors-ligne :", err));
+  });
+}
+</script>
+</body>
+</html>
