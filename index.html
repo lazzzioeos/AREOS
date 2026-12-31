@@ -2009,12 +2009,12 @@ function afficherRangs(lignes) {
       badge.alt = "Emblème " + NOMS_RANGS_SPORT[c.sport][niveauSport];
       badge.loading = "eager";
       badge.decoding = "async";
-      badge.src = new URL("assets/rangs/" + c.sport + "-" + niveauSport + ".webp", document.baseURI).href;
-      badge.onerror = () => {
-        badge.classList.add("rang-card-badge-erreur");
-        badge.alt = "Emblème indisponible — " + NOMS_RANGS_SPORT[c.sport][niveauSport];
-        badge.title = "Fichier attendu : assets/rangs/" + c.sport + "-" + niveauSport + ".webp";
-      };
+badge.src = "./assets/rangs/" + c.sport + "-" + niveauSport + ".webp";
+
+badge.onerror = () => {
+  console.error("Image introuvable :", badge.src);
+  badge.alt = "Image introuvable";
+};
       top.append(badge);
     }
     const heading = document.createElement("div"); heading.className = "rang-card-heading";
